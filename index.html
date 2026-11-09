@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Normálalak-gyakorló</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --paper: #f2f6fc; --grid: #cfdcee; --sheet: #fbfdff; --ink: #17264a; --ink-soft: #4d5c80;
+  --pen: #2245c4; --pen-soft: #dfe7fb; --red: #c93434; --red-soft: #fbe4e4;
+  --green: #1c7d54; --green-soft: #ddf3e8; --line: #b9c8df;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1730; --grid: #1c2849; --sheet: #162040; --ink: #e7edfb; --ink-soft: #9aa9ce;
+    --pen: #86a2ff; --pen-soft: #22305e; --red: #ff8a8a; --red-soft: #4a2230;
+    --green: #67d8a5; --green-soft: #17403a; --line: #2d3c68; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; margin: 0; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1040px; margin: 0 auto; }
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; margin-bottom: 20px; }
+.brand h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.05; margin: 0; letter-spacing: -0.01em; }
+.brand p { margin: 4px 0 0; color: var(--ink-soft); }
+.tally { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { background: var(--sheet); border: 1px solid var(--line); padding: 6px 12px; min-width: 104px; }
+.chip small { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.chip b { font-family: var(--f-mono); font-weight: 500; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.topics { display: grid; gap: 8px; }
+.topic {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center;
+  text-align: left; width: 100%; font: inherit; color: inherit; cursor: pointer;
+  background: var(--sheet); border: 1px solid var(--line); padding: 10px 12px;
+}
+.topic:hover { border-color: var(--pen); }
+.topic:focus-visible, .lv:focus-visible, .btn:focus-visible, .key:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+.topic[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: 3px 3px 0 var(--pen); }
+.topic .nm { font-weight: 600; }
+.topic .fm { grid-column: 1 / -1; font-family: var(--f-math); font-size: 1.05rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topic .sc { font-family: var(--f-mono); font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+@media (max-width: 820px) { .topics { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+
+.work { display: grid; gap: 16px; min-width: 0; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg > span { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin-right: 4px; }
+.lv { font: inherit; cursor: pointer; background: var(--sheet); color: var(--ink); border: 1px solid var(--line); padding: 5px 14px; }
+.lv[aria-checked="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tog { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; font-size: 14px; }
+.tog input { width: 18px; height: 18px; accent-color: var(--pen); }
+
+.sheet { background: var(--sheet); border: 1px solid var(--ink); box-shadow: 5px 5px 0 var(--line); padding: 22px clamp(14px, 4vw, 30px) 20px; min-width: 0; }
+.kind { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 2px; }
+.ask { margin: 0 0 6px; font-weight: 500; }
+.q { font-family: var(--f-math); font-size: clamp(1.3rem, 5.2vw, 2.2rem); line-height: 2; overflow-x: auto; white-space: nowrap; padding: 4px 0; }
+sup { font-size: .68em; line-height: 0; position: relative; top: -.15em; vertical-align: super; }
+
+.scroll { overflow-x: auto; }
+.rows { display: grid; grid-template-columns: max-content max-content; column-gap: 22px; row-gap: 4px; align-items: center;
+  font-family: var(--f-math); font-size: clamp(1.15rem, 4.4vw, 1.7rem); width: max-content; line-height: 2; }
+.rows .eq { white-space: nowrap; padding: 0 .3em; }
+.rows .eq.cur { background: var(--pen-soft); box-shadow: inset 3px 0 0 var(--pen); }
+.rows .eq.auto, .rows .nt.auto { color: var(--ink-soft); }
+.rows .eq.fin { font-weight: 600; color: var(--green); }
+.rows .nt { white-space: nowrap; font-family: var(--f-body); font-style: italic; font-size: .8rem; color: var(--ink-soft); }
+
+.opbox { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); background: var(--paper); display: grid; gap: 10px; }
+.opbox label, .opbox .lbl { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.mline { font-family: var(--f-math); font-size: clamp(1.2rem, 4.6vw, 1.6rem); line-height: 2.4; }
+.exw { display: inline-block; vertical-align: .6em; margin-left: .05em; }
+.slot {
+  font-family: var(--f-mono); font-size: .85em; color: var(--pen); text-align: center;
+  width: 5.4em; height: 1.55em; padding: 0 .2em;
+  background: var(--sheet); border: 1px solid var(--line); border-bottom: 2px solid var(--pen); border-radius: 0;
+}
+.slot.ex { width: 3.4em; font-size: .72em; height: 1.5em; }
+.slot:focus { outline: 2px solid var(--pen); outline-offset: 1px; }
+.slot.ok { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+.slot.bad { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+.slot.shown { background: transparent; border-color: var(--ink-soft); color: var(--ink); }
+.keys { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.key { font-family: var(--f-math); font-size: 1.1rem; min-width: 40px; height: 38px; padding: 0 10px; cursor: pointer; background: var(--sheet); color: var(--ink); border: 1px solid var(--line); }
+.key:hover { border-color: var(--pen); }
+.key[aria-pressed="true"] { background: var(--pen); color: var(--paper); border-color: var(--pen); }
+.key.txt { font-family: var(--f-body); font-size: .9rem; font-weight: 500; }
+.tip { font-size: 13px; color: var(--ink-soft); margin: 0; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.btn { font: inherit; font-weight: 600; cursor: pointer; padding: 9px 18px; border: 1px solid var(--ink); background: var(--sheet); color: var(--ink); }
+.btn.primary { background: var(--pen); border-color: var(--pen); color: var(--paper); }
+.btn.sm { padding: 6px 12px; font-weight: 500; }
+.btn:hover { filter: brightness(1.06); }
+.fb { margin-top: 14px; min-height: 1.5em; font-weight: 600; }
+.fb.ok { color: var(--green); }
+.fb.bad { color: var(--red); }
+.fb.info { color: var(--ink-soft); font-weight: 500; }
+.fb .m { font-family: var(--f-math); font-size: 1.1em; color: var(--pen); }
+
+.solution { margin-top: 12px; padding: 10px 14px; background: var(--paper); border: 1px dashed var(--line); }
+.solution h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; }
+
+.rule { background: var(--sheet); border: 1px solid var(--line); padding: 14px 18px; min-width: 0; }
+.rule h2 { margin: 0 0 6px; font-family: var(--f-display); font-size: 1.05rem; font-weight: 700; }
+.rule .big { font-family: var(--f-math); font-size: clamp(1.1rem, 4.2vw, 1.5rem); color: var(--pen); overflow-x: auto; white-space: nowrap; line-height: 2; }
+.rule p { margin: 6px 0 0; color: var(--ink-soft); max-width: 64ch; }
+.rule.locked .big { filter: blur(6px); user-select: none; }
+.foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-top: 4px; color: var(--ink-soft); font-size: 13px; }
+.linkbtn { font: inherit; background: none; border: 0; color: var(--ink-soft); text-decoration: underline; cursor: pointer; padding: 4px 0; }
+.linkbtn.warn { color: var(--red); }
+@media (prefers-reduced-motion: no-preference) { .topic, .btn, .key { transition: border-color .12s, box-shadow .12s, filter .12s, background-color .12s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Normálalak-gyakorló</h1>
+      <p>Átalakítás normálalakba és műveletek normálalakú számokkal, lépésről lépésre.</p>
+    </div>
+    <div class="tally" aria-label="Összesítés">
+      <div class="chip"><small>Sorozat</small><b id="tStreak">0</b></div>
+      <div class="chip"><small>Hibátlan</small><b id="tTotal">0 / 0</b></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="topics" id="topics" aria-label="Feladattípusok"></nav>
+
+    <section class="work">
+      <div class="opts">
+        <div class="seg" role="radiogroup" aria-label="Nehézség" id="levels"><span>Nehézség</span></div>
+        <div class="seg" role="radiogroup" aria-label="Mód" id="modes"><span>Mód</span></div>
+        <label class="tog" id="typedWrap"><input type="checkbox" id="typed"> Normálalakra hozáskor a mantisszát is én írom be</label>
+      </div>
+
+      <article class="sheet" aria-labelledby="qKind">
+        <p class="kind" id="qKind"></p>
+        <p class="ask" id="qAsk"></p>
+
+        <!-- Lépésenkénti mód -->
+        <div id="step">
+          <div class="scroll"><div class="rows" id="rows"></div></div>
+          <div class="opbox" id="panel"></div>
+        </div>
+
+        <!-- Csak eredmény mód -->
+        <div id="quick" hidden>
+          <div class="q" id="q"></div>
+          <div class="mline">= <input class="slot" id="qM" type="text" inputmode="decimal" autocomplete="off" aria-label="mantissza"> · 10<span class="exw"><input class="slot ex" id="qE" type="text" inputmode="text" autocomplete="off" aria-label="kitevő"></span></div>
+        </div>
+
+        <div class="keys" id="helpKeys" aria-label="Jelek beírása" style="margin-top:10px">
+          <button type="button" class="key" data-k="−">−</button>
+          <button type="button" class="key" data-k=",">,</button>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="bCheckQ" type="button" hidden>Ellenőrzés</button>
+          <button class="btn" id="bHint" type="button">Segítség</button>
+          <button class="btn" id="bReveal" type="button" hidden>Megoldás megmutatása</button>
+          <button class="btn primary" id="bNext" type="button" hidden>Következő feladat</button>
+        </div>
+        <div class="fb" id="fb" role="status" aria-live="polite"></div>
+        <div class="solution" id="sol" hidden>
+          <h3>Levezetés</h3>
+          <div class="scroll"><div class="rows" id="solRows"></div></div>
+        </div>
+      </article>
+
+      <aside class="rule" id="rule" aria-label="Szabály">
+        <h2 id="ruleTitle"></h2>
+        <div class="big" id="ruleBig"></div>
+        <p id="ruleText"></p>
+      </aside>
+
+      <div class="foot">
+        <span>A haladás ezen az eszközön, a böngészőben marad meg.</span>
+        <button class="linkbtn" id="bReset" type="button">Eredmények törlése</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* ===== MOTOR: pontos tizedes számok, feladatgenerátorok, lépések ===== */
+// ENGINE START
+const r = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = a => a[r(0, a.length - 1)];
+const minus = s => String(s).replace(/-/g, '−');
+
+/* Pontos tizedes szám: n · 10^(−s), n BigInt */
+function D(n, s = 0) {
+  n = BigInt(n);
+  while (s > 0 && n % 10n === 0n) { n /= 10n; s--; }
+  while (s < 0) { n *= 10n; s++; }
+  if (n === 0n) s = 0;
+  return { n, s };
+}
+const p10 = k => 10n ** BigInt(k);
+const dmul = (a, b) => D(a.n * b.n, a.s + b.s);
+const dadd = (a, b) => { const s = Math.max(a.s, b.s); return D(a.n * p10(s - a.s) + b.n * p10(s - b.s), s); };
+const dneg = a => D(-a.n, a.s);
+const dsub = (a, b) => dadd(a, dneg(b));
+function ddiv(a, b) {
+  let num = a.n * p10(b.s), den = b.n * p10(a.s);
+  if (den < 0n) { num = -num; den = -den; }
+  for (let k = 0; k <= 30; k++) { const x = num * p10(k); if (x % den === 0n) return D(x / den, k); }
+  return null;
+}
+const dshift = (a, k) => D(a.n, a.s - k);                 // a · 10^k
+const deq = (a, b) => a.n === b.n && a.s === b.s;
+const dabs = a => a.n < 0n ? D(-a.n, a.s) : a;
+const mag = a => dabs(a).n.toString().length - a.s - 1;    // a vezető jegy helyiértéke
+const isNorm = a => a.n !== 0n && mag(a) === 0;
+function dstr(a, group) {
+  const neg = a.n < 0n;
+  let dg = (neg ? -a.n : a.n).toString();
+  if (a.s > 0 && dg.length <= a.s) dg = '0'.repeat(a.s - dg.length + 1) + dg;
+  let ip = a.s ? dg.slice(0, -a.s) : dg, fp = a.s ? dg.slice(-a.s) : '';
+  if (group && ip.length >= 5) ip = ip.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  if (group && fp.length >= 5) fp = fp.replace(/(\d{3})(?=\d)/g, '$1 ');
+  return (neg ? '−' : '') + ip + (fp ? ',' + fp : '');
+}
+function dparse(str) {
+  const s = String(str).trim().replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(',', '.');
+  const m = s.match(/^([+-]?)(\d*)(?:\.(\d*))?$/);
+  if (!m || (!m[2] && !m[3])) return null;
+  const fp = m[3] || '';
+  return D(BigInt((m[1] === '-' ? '-' : '') + (m[2] || '0') + fp), fp.length);
+}
+function iparse(str) {
+  const s = String(str).trim().replace(/[−–—]/g, '-').replace(/\s+/g, '');
+  return /^[+-]?\d+$/.test(s) ? parseInt(s, 10) : null;
+}
+
+/* Megjelenítés */
+const sup = e => '<sup>' + minus(e) + '</sup>';
+const sn = (m, e) => dstr(m) + '·10' + sup(e);
+const snP = (m, e) => m.n < 0n ? '(' + sn(m, e) + ')' : sn(m, e);
+const mP = m => m.n < 0n ? '(' + dstr(m) + ')' : dstr(m);
+const OPS = { mul: '·', div: ':', add: '+', sub: '−' };
+
+/* ===== Feladatgenerátorok ===== */
+function mant(p) {                       // p értékes jegyű, 1 és 10 közötti szám
+  let n = r(1, 9);
+  for (let i = 1; i < p; i++) n = n * 10 + (i === p - 1 ? r(1, 9) : r(0, 9));
+  return D(n, p - 1);
+}
+const exps = (lo, hi, skip) => { let e; do { e = r(lo, hi); } while (skip && skip.includes(e)); return e; };
+
+function genConv(L) {
+  if (L === 1) {
+    const M = mant(r(2, 3)), e = Math.random() < 0.6 ? r(3, 7) : -r(2, 5);
+    return { kind: 'conv', A: { m: dshift(M, e), e: 0, plain: true } };
+  }
+  const neg = L === 3 && Math.random() < 0.3;
+  let M = mant(r(2, L === 2 ? 3 : 4)); if (neg) M = dneg(M);
+  if (Math.random() < 0.5) {
+    const e = exps(-7, 9, [-1, 0, 1]);
+    return { kind: 'conv', A: { m: dshift(M, e), e: 0, plain: true } };
+  }
+  const d = exps(L === 2 ? -3 : -5, L === 2 ? 3 : 5, [0]);
+  return { kind: 'conv', A: { m: dshift(M, d), e: exps(-9, 12) } };
+}
+function genMul(L) {
+  for (let i = 0; i < 500; i++) {
+    const A = { m: mant(r(1, L === 3 ? 3 : 2)), e: L === 1 ? r(1, 9) : exps(-9, 9) };
+    const B = { m: mant(r(1, 2)), e: L === 1 ? r(1, 9) : exps(-9, 9) };
+    const P = dmul(A.m, B.m);
+    if (L === 1 && !isNorm(P)) continue;
+    if (L >= 2 && Math.random() < 0.3 && isNorm(P)) continue;
+    return { kind: 'mul', A, B };
+  }
+}
+function genDiv(L) {
+  for (let i = 0; i < 500; i++) {
+    const q = mant(r(1, 2)), b = mant(r(1, L === 3 ? 2 : 1));
+    let a = dmul(q, b); if (!isNorm(a)) a = dshift(a, -1);
+    if (deq(a, b)) continue;
+    const Q = ddiv(a, b);
+    if (L === 1 && !isNorm(Q)) continue;
+    if (L >= 2 && Math.random() < 0.3 && isNorm(Q)) continue;
+    const ea = L === 1 ? r(3, 12) : exps(-9, 12), eb = L === 1 ? r(1, ea - 1) : exps(-9, 9);
+    return { kind: 'div', A: { m: a, e: ea }, B: { m: b, e: eb } };
+  }
+}
+function genAdd(L, op) {
+  for (let i = 0; i < 500; i++) {
+    const A = { m: mant(r(1, L === 1 ? 2 : 3)), e: exps(L === 1 ? 2 : -8, 9) };
+    const diff = L === 1 ? 0 : L === 2 ? pick([1, 1, 2, 0]) : r(1, 3);
+    const B = { m: mant(r(1, 2)), e: A.e - (Math.random() < 0.5 ? diff : -diff) };
+    const t = Math.max(A.e, B.e);
+    const S = (op === 'add' ? dadd : dsub)(dshift(A.m, A.e - t), dshift(B.m, B.e - t));
+    if (S.n === 0n) continue;
+    if (L === 1 && (!isNorm(S) || S.n < 0n)) continue;
+    if (L === 2 && S.n < 0n) continue;
+    return { kind: op, A, B };
+  }
+}
+
+const TOPICS = [
+  { id: 'conv', name: 'Normálalakba írás', kind: 'Átalakítás normálalakba', ex: '34 500 = 3,45·10' + sup(4), gen: genConv },
+  { id: 'mul', name: 'Szorzás', kind: 'Normálalakú számok szorzása', ex: '(2·10' + sup(3) + ')·(4·10' + sup(5) + ')', gen: genMul },
+  { id: 'div', name: 'Osztás', kind: 'Normálalakú számok osztása', ex: '(6·10' + sup(8) + ') : (2·10' + sup(3) + ')', gen: genDiv },
+  { id: 'add', name: 'Összeadás', kind: 'Normálalakú számok összeadása', ex: '3,2·10' + sup(4) + ' + 5·10' + sup(3), gen: L => genAdd(L, 'add') },
+  { id: 'sub', name: 'Kivonás', kind: 'Normálalakú számok kivonása', ex: '7,1·10' + sup(5) + ' − 4·10' + sup(4), gen: L => genAdd(L, 'sub') },
+  { id: 'mixed', name: 'Vegyes', kind: 'Vegyes feladat', ex: 'mind az öt típus', gen: null }
+];
+const LEVELS = [{ id: 1, name: 'Könnyű' }, { id: 2, name: 'Közepes' }, { id: 3, name: 'Nehéz' }];
+
+function taskHtml(t) {
+  if (t.kind === 'conv') return t.A.plain ? dstr(t.A.m, true) : sn(t.A.m, t.A.e);
+  if (t.kind === 'mul' || t.kind === 'div') return '(' + sn(t.A.m, t.A.e) + ') ' + OPS[t.kind] + ' (' + sn(t.B.m, t.B.e) + ')';
+  return sn(t.A.m, t.A.e) + ' ' + OPS[t.kind] + ' ' + sn(t.B.m, t.B.e);
+}
+/* A pontos eredmény (normálalakban) */
+function answer(t) {
+  let v;
+  if (t.kind === 'conv') v = dshift(t.A.m, t.A.e);
+  else if (t.kind === 'mul') v = dshift(dmul(t.A.m, t.B.m), t.A.e + t.B.e);
+  else if (t.kind === 'div') v = dshift(ddiv(t.A.m, t.B.m), t.A.e - t.B.e);
+  else v = (t.kind === 'add' ? dadd : dsub)(dshift(t.A.m, t.A.e), dshift(t.B.m, t.B.e));
+  const k = mag(v);
+  return { m: dshift(v, -k), e: k };
+}
+function makeTask(topicId, level, prevKey) {
+  const T = TOPICS.find(x => x.id === topicId);
+  let q, g = 0;
+  do {
+    const src = T.gen ? T : pick(TOPICS.filter(x => x.gen));
+    q = src.gen(level); q.topic = src.id; q.key = taskHtml(q);
+  } while (q.key === prevKey && ++g < 30);
+  q.ans = answer(q);
+  return q;
+}
+
+/* ===== Lépések =====
+   W.stage: 'calc' (szorzás/osztás), 'align' (azonos kitevő), 'sum' (mantisszák összevonása), 'norm' (normálalakra hozás), 'done' */
+function start(t) {
+  const W = { t, rows: [{ eq: taskHtml(t), note: '' }], stage: null, cur: null, terms: null, tExp: null };
+  if (t.kind === 'conv') { W.cur = { m: t.A.m, e: t.A.e }; W.stage = isNorm(W.cur.m) ? 'done' : 'norm'; }
+  else if (t.kind === 'mul' || t.kind === 'div') {
+    W.rows[0].note = 'csoportosítás';
+    W.rows.push({ eq: '(' + dstr(t.A.m) + ' ' + OPS[t.kind] + ' ' + dstr(t.B.m) + ') · (10' + sup(t.A.e) + ' ' + OPS[t.kind] + ' 10' + sup(t.B.e) + ')', note: '' });
+    W.stage = 'calc';
+  } else {
+    W.terms = [{ m: t.A.m, e: t.A.e }, { m: t.B.m, e: t.B.e }];
+    if (t.A.e === t.B.e) factor(W, t.A.e); else W.stage = 'align';
+  }
+  return W;
+}
+function factor(W, t) {
+  W.tExp = t;
+  W.rows[W.rows.length - 1].note = 'kiemelés';
+  W.rows.push({ eq: '(' + dstr(W.terms[0].m) + ' ' + OPS[W.t.kind] + ' ' + mP(W.terms[1].m) + ')·10' + sup(t), note: '' });
+  W.stage = 'sum';
+}
+/* A jelenlegi lépés helyes eredménye */
+function expected(W, tExp) {
+  const t = W.t;
+  if (W.stage === 'calc') {
+    const M = t.kind === 'mul' ? dmul(t.A.m, t.B.m) : ddiv(t.A.m, t.B.m);
+    return { M, E: t.kind === 'mul' ? t.A.e + t.B.e : t.A.e - t.B.e };
+  }
+  if (W.stage === 'align') {
+    const j = W.terms[0].e === tExp ? 1 : 0, o = W.terms[j];
+    return { j, M: dshift(o.m, o.e - tExp), E: tExp, d: tExp - o.e };
+  }
+  if (W.stage === 'sum') return { M: (t.kind === 'add' ? dadd : dsub)(W.terms[0].m, W.terms[1].m), E: W.tExp };
+  if (W.stage === 'norm') { const k = mag(W.cur.m); return { k, M: dshift(W.cur.m, -k), E: W.cur.e + k }; }
+  return null;
+}
+function setCur(W, m, e) {
+  W.cur = { m, e };
+  W.rows.push({ eq: sn(m, e), note: '' });
+  W.stage = isNorm(m) ? 'done' : 'norm';
+  if (W.stage === 'done') W.rows[W.rows.length - 1].fin = true;
+}
+/* A lépés végrehajtása (a helyes értékekkel) */
+function commit(W, tExp) {
+  const x = expected(W, tExp), last = W.rows[W.rows.length - 1];
+  if (W.stage === 'calc') { last.note = W.t.kind === 'mul' ? 'mantisszák szorzása, kitevők összeadása' : 'mantisszák osztása, kitevők kivonása'; setCur(W, x.M, x.E); }
+  else if (W.stage === 'align') {
+    last.note = 'azonos kitevőre hozás';
+    W.terms[x.j] = { m: x.M, e: tExp };
+    W.rows.push({ eq: sn(W.terms[0].m, tExp) + ' ' + OPS[W.t.kind] + ' ' + snP(W.terms[1].m, tExp), note: '' });
+    factor(W, tExp);
+  } else if (W.stage === 'sum') { last.note = W.t.kind === 'add' ? 'összeadás' : 'kivonás'; setCur(W, x.M, x.E); }
+  else if (W.stage === 'norm') {
+    last.note = 'vessző ' + Math.abs(x.k) + ' hellyel ' + (x.k > 0 ? 'balra, kitevő +' : 'jobbra, kitevő −') + Math.abs(x.k);
+    setCur(W, x.M, x.E);
+  }
+  return W;
+}
+const defaultExp = W => Math.max(W.terms[0].e, W.terms[1].e);
+function derive(t) {
+  const W = start(t); let g = 0;
+  while (W.stage !== 'done' && g++ < 10) commit(W, W.stage === 'align' ? defaultExp(W) : undefined);
+  return W;
+}
+// ENGINE END
+
+/* ===== Felület ===== */
+const KEY = 'normalalakgyakorlo.v1';
+const $ = id => document.getElementById(id);
+const MODES = [{ id: 'step', name: 'Lépésenként' }, { id: 'quick', name: 'Csak eredmény' }];
+let state = { topic: 'conv', level: 1, mode: 'step', typed: false, streak: 0, stats: {} };
+let cur = null, prevKey = '';
+let W = null, ui = null;
+let lastInput = null;
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && typeof s === 'object') {
+      state.topic = TOPICS.some(t => t.id === s.topic) ? s.topic : 'conv';
+      state.level = [1, 2, 3].includes(s.level) ? s.level : 1;
+      state.mode = s.mode === 'quick' ? 'quick' : 'step';
+      state.typed = !!s.typed;
+      state.streak = Number.isFinite(s.streak) ? s.streak : 0;
+      state.stats = s.stats && typeof s.stats === 'object' ? s.stats : {};
+    }
+  } catch (e) { /* nincs mentett adat */ }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* nem baj */ } }
+const stat = id => state.stats[id] || { ok: 0, done: 0 };
+
+function renderTopics() {
+  $('topics').innerHTML = TOPICS.map(t => {
+    const s = stat(t.id);
+    return '<button type="button" class="topic" data-id="' + t.id + '" aria-pressed="' + (t.id === state.topic) + '">' +
+      '<span class="nm">' + t.name + '</span><span class="sc">' + s.ok + ' / ' + s.done + '</span>' +
+      '<span class="fm">' + t.ex + '</span></button>';
+  }).join('');
+}
+function renderSeg(boxId, items, curId) {
+  const box = $(boxId);
+  box.querySelectorAll('.lv').forEach(n => n.remove());
+  items.forEach(l => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'lv'; b.dataset.id = l.id; b.textContent = l.name;
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(l.id === curId));
+    box.appendChild(b);
+  });
+}
+function renderOpts() {
+  renderSeg('levels', LEVELS, state.level);
+  renderSeg('modes', MODES, state.mode);
+  $('typed').checked = state.typed;
+  $('typedWrap').hidden = state.mode !== 'step';
+}
+function renderTally() {
+  let ok = 0, done = 0;
+  Object.values(state.stats).forEach(s => { ok += s.ok; done += s.done; });
+  $('tStreak').textContent = state.streak;
+  $('tTotal').textContent = ok + ' / ' + done;
+}
+const RULES = {
+  conv: { title: 'Normálalak', big: '<i>a</i>·10<sup><i>k</i></sup>, ahol 1 ≤ |<i>a</i>| &lt; 10 és <i>k</i> egész',
+    text: 'A tizedesvesszőt úgy mozgatjuk, hogy előtte egyetlen nem nulla számjegy álljon. Ha a vesszőt n hellyel balra visszük (a mantissza kisebb lesz), a kitevő n-nel nő; ha jobbra (a mantissza nagyobb lesz), a kitevő n-nel csökken.' },
+  mul: { title: 'Szorzás', big: '(<i>a</i>·10<sup><i>m</i></sup>)·(<i>b</i>·10<sup><i>n</i></sup>) = (<i>a</i>·<i>b</i>)·10<sup><i>m</i>+<i>n</i></sup>',
+    text: 'A mantisszákat összeszorozzuk, a 10-hatványok kitevőit összeadjuk. Ha a mantisszák szorzata 10 vagy annál nagyobb, a végén normálalakra hozzuk.' },
+  div: { title: 'Osztás', big: '(<i>a</i>·10<sup><i>m</i></sup>) : (<i>b</i>·10<sup><i>n</i></sup>) = (<i>a</i> : <i>b</i>)·10<sup><i>m</i>−<i>n</i></sup>',
+    text: 'A mantisszákat elosztjuk, a kitevőket kivonjuk (az osztandó kitevőjéből az osztóét). Ha a hányados 1-nél kisebb, a végén normálalakra hozzuk.' },
+  add: { title: 'Összeadás', big: '<i>a</i>·10<sup><i>k</i></sup> + <i>b</i>·10<sup><i>k</i></sup> = (<i>a</i> + <i>b</i>)·10<sup><i>k</i></sup>',
+    text: 'Csak azonos kitevőjű tagokat adhatunk össze. Előbb írjuk át az egyik tagot a másik kitevőjére, utána emeljük ki a 10-hatványt, adjuk össze a mantisszákat, végül hozzuk normálalakra.' },
+  sub: { title: 'Kivonás', big: '<i>a</i>·10<sup><i>k</i></sup> − <i>b</i>·10<sup><i>k</i></sup> = (<i>a</i> − <i>b</i>)·10<sup><i>k</i></sup>',
+    text: 'Csak azonos kitevőjű tagokat vonhatunk ki egymásból. Előbb hozzuk azonos kitevőre a két tagot, emeljük ki a 10-hatványt, vonjuk ki a mantisszákat, végül hozzuk normálalakra.' }
+};
+function renderRule() {
+  const R = RULES[cur.topic];
+  const locked = state.topic === 'mixed' && !ui.hintShown && !ui.finished;
+  $('rule').classList.toggle('locked', locked);
+  $('ruleTitle').textContent = locked ? 'Milyen művelet ez?' : R.title;
+  $('ruleBig').innerHTML = R.big;
+  $('ruleText').textContent = locked ? 'Gondold végig, aztán kérj segítséget, ha elakadsz.' : R.text;
+}
+function setFb(cls, msg) { $('fb').className = 'fb ' + cls; $('fb').innerHTML = msg; }
+function record(credit) {
+  ui.finished = true;
+  const s = stat(state.topic);
+  state.stats[state.topic] = { ok: s.ok + (credit ? 1 : 0), done: s.done + 1 };
+  state.streak = credit ? state.streak + 1 : 0;
+  save(); renderTopics(); renderTally(); renderRule();
+}
+const ansHtml = () => sn(cur.ans.m, cur.ans.e);
+
+/* ---------- Új feladat ---------- */
+function newTask() {
+  cur = makeTask(state.topic, state.level, prevKey);
+  prevKey = cur.key;
+  ui = { finished: false, hintShown: false, errors: 0, attempts: 0, dir: null, move: null, ok: {}, tExp: null };
+  const t = TOPICS.find(x => x.id === cur.topic);
+  $('qKind').textContent = state.topic === 'mixed' ? 'Vegyes feladat' : t.kind;
+  const step = state.mode === 'step';
+  $('step').hidden = !step; $('quick').hidden = step; $('bCheckQ').hidden = step;
+  $('bHint').hidden = false; $('bReveal').hidden = true; $('bNext').hidden = true; $('sol').hidden = true;
+  $('helpKeys').hidden = false;
+  setFb('', '');
+  $('qAsk').textContent = cur.kind === 'conv' ? 'Írd fel a számot normálalakban!' : 'Végezd el a műveletet! Az eredményt normálalakban add meg.';
+  renderRule();
+  if (step) { W = start(cur); renderStep(); }
+  else {
+    $('q').innerHTML = taskHtml(cur);
+    ['qM', 'qE'].forEach(id => { $(id).value = ''; $(id).className = 'slot' + (id === 'qE' ? ' ex' : ''); $(id).readOnly = false; });
+    $('qM').focus({ preventScroll: true });
+  }
+}
+
+/* ---------- Lépésenkénti mód ---------- */
+function renderRows(box, rows, finished) {
+  const n = rows.length;
+  box.innerHTML = rows.map((row, i) => {
+    const c = (row.auto ? ' auto' : '') + (row.fin ? ' fin' : '') + (i === n - 1 && !finished ? ' cur' : '');
+    return '<div class="eq' + c + '">' + row.eq + '</div><div class="nt' + (row.auto ? ' auto' : '') + '">' + (row.note || '') + '</div>';
+  }).join('');
+}
+const inp = (id, cls, label) => '<input class="slot' + (cls ? ' ' + cls : '') + '" id="' + id + '" type="text" inputmode="' + (cls === 'ex' ? 'text' : 'decimal') + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' + label + '">';
+const checkBtn = '<div class="keys"><button class="btn primary sm" id="bStep" type="button">Ellenőrzés</button></div>';
+function renderStep() {
+  renderRows($('rows'), W.rows, ui.finished);
+  const P = $('panel'), t = cur;
+  P.hidden = ui.finished;
+  if (ui.finished) return;
+  let h = '';
+  if (W.stage === 'calc') {
+    h = '<span class="lbl">Számold ki a mantisszák ' + (t.kind === 'mul' ? 'szorzatát' : 'hányadosát') + ' és a 10-hatványt!</span>' +
+      '<div class="mline">' + dstr(t.A.m) + ' ' + OPS[t.kind] + ' ' + dstr(t.B.m) + ' = ' + inp('fM', '', 'mantisszák eredménye') + '</div>' +
+      '<div class="mline">10' + sup(t.A.e) + ' ' + OPS[t.kind] + ' 10' + sup(t.B.e) + ' = 10<span class="exw">' + inp('fE', 'ex', 'kitevő') + '</span></div>' + checkBtn;
+  } else if (W.stage === 'align') {
+    const [a, b] = W.terms;
+    if (ui.tExp === null) {
+      h = '<span class="lbl">Különböző a két kitevő. Melyik kitevőre hozod a két tagot?</span>' +
+        '<div class="keys">' + [a.e, b.e].map(e => '<button type="button" class="key" data-exp="' + e + '">10' + sup(e) + '</button>').join('') + '</div>' +
+        '<p class="tip">Általában a nagyobb kitevőre érdemes, de mindkettő helyes.</p>';
+    } else {
+      const x = expected(W, ui.tExp), o = W.terms[x.j];
+      h = '<span class="lbl">Írd át ' + (x.j === 0 ? 'az első' : 'a második') + ' tagot 10' + sup(ui.tExp) + ' kitevőre!</span>' +
+        '<div class="mline">' + sn(o.m, o.e) + ' = ' + inp('fM', '', 'új mantissza') + '·10' + sup(ui.tExp) + '</div>' +
+        '<div class="keys"><button class="btn primary sm" id="bStep" type="button">Ellenőrzés</button><button class="btn sm" id="bOtherExp" type="button">Másik kitevőt választok</button></div>';
+    }
+  } else if (W.stage === 'sum') {
+    const [a, b] = W.terms;
+    h = '<span class="lbl">Végezd el a mantisszák ' + (t.kind === 'add' ? 'összeadását' : 'kivonását') + '!</span>' +
+      '<div class="mline">' + dstr(a.m) + ' ' + OPS[t.kind] + ' ' + mP(b.m) + ' = ' + inp('fM', '', 'eredmény') + '</div>' + checkBtn;
+  } else if (W.stage === 'norm') {
+    const c = W.cur;
+    if (!ui.move) {
+      h = '<span class="lbl">' + (W.rows.length === 1 && t.kind === 'conv' ? '' : 'A mantissza még nem 1 és 10 közötti. ') +
+        'Merre és hány hellyel mozdul a tizedesvessző?</span>' +
+        '<div class="keys"><button type="button" class="key txt" data-dir="L" aria-pressed="' + (ui.dir === 'L') + '">← balra</button>' +
+        '<button type="button" class="key txt" data-dir="R" aria-pressed="' + (ui.dir === 'R') + '">jobbra →</button></div>' +
+        '<div class="keys">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<button type="button" class="key" data-n="' + n + '"' + (ui.dir ? '' : ' disabled') + '>' + n + '</button>').join('') + '</div>' +
+        '<p class="tip">' + (ui.dir ? 'Hány hellyel?' : 'Előbb válaszd ki az irányt.') + '</p>';
+    } else {
+      const x = expected(W);
+      h = '<span class="lbl">A vessző ' + Math.abs(x.k) + ' hellyel ' + (x.k > 0 ? 'balra' : 'jobbra') + ' mozdul. ' + (state.typed ? 'Írd fel az új alakot!' : 'Mi lesz a kitevő?') + '</span>' +
+        '<div class="mline">' + (c.e === 0 && t.kind === 'conv' && t.A.plain ? dstr(c.m, true) : sn(c.m, c.e)) + ' = ' +
+        (state.typed ? inp('fM', '', 'mantissza') : dstr(x.M)) + '·10<span class="exw">' + inp('fE', 'ex', 'kitevő') + '</span></div>' + checkBtn;
+    }
+  }
+  P.innerHTML = h;
+  // a már helyes mezők
+  ['fM', 'fE'].forEach(id => {
+    const el = $(id); if (!el) return;
+    el.addEventListener('focus', () => { lastInput = el; });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkStep(); } });
+    el.addEventListener('input', () => el.classList.remove('bad'));
+    if (ui.ok[id]) { el.value = ui.ok[id]; el.classList.add('ok'); el.readOnly = true; }
+  });
+  const first = ['fM', 'fE'].map($).find(el => el && !el.readOnly);
+  if (first) { lastInput = first; first.focus({ preventScroll: true }); }
+}
+function advanceStage(tExp) {
+  commit(W, tExp);
+  ui.ok = {}; ui.dir = null; ui.move = null; ui.tExp = null;
+  if (W.stage === 'done') { finishStep(false); return; }
+  renderStep();
+}
+function wrong(msg) {
+  ui.errors++; ui.hintShown = true; renderRule();
+  setFb('bad', msg);
+  if (ui.errors >= 2) $('bReveal').hidden = false;
+}
+function readField(id, isInt) {
+  const el = $(id); if (!el || el.readOnly) return { skip: true };
+  if (el.value.trim() === '') return { empty: true };
+  const v = isInt ? iparse(el.value) : dparse(el.value);
+  return v === null ? { badFmt: true, el } : { v, el };
+}
+function markOk(id) { const el = $(id); ui.ok[id] = el.value; el.classList.remove('bad'); el.classList.add('ok'); el.readOnly = true; }
+function markBad(id) { const el = $(id); el.classList.add('bad'); el.focus(); el.select(); }
+
+function checkStep() {
+  if (ui.finished) return;
+  const x = expected(W, ui.tExp), t = cur;
+  const fM = readField('fM', false), fE = readField('fE', true);
+  for (const f of [fM, fE]) {
+    if (f.empty) { setFb('info', 'Töltsd ki az üres mezőt.'); return; }
+    if (f.badFmt) { setFb('info', 'Számot írj be, például 2,5 vagy −3.'); f.el.focus(); return; }
+  }
+  const msgs = [];
+  if (!fM.skip) {
+    if (deq(fM.v, x.M)) markOk('fM');
+    else {
+      markBad('fM');
+      if (W.stage === 'align') msgs.push(deq(fM.v, dshift(W.terms[x.j].m, x.d))
+        ? 'Fordított irányba mozgattad a vesszőt: ha a kitevő nő, a mantissza kisebb lesz.'
+        : 'Az átírt tag értéke nem egyezik az eredetivel. A kitevő ' + Math.abs(x.d) + '-' + (Math.abs(x.d) === 1 ? 'gyel' : 'vel') + ' változik, ennyi hellyel mozdul a vessző.');
+      else if (W.stage === 'norm') msgs.push('A mantissza nem jó: a vesszőt ' + Math.abs(x.k) + ' hellyel ' + (x.k > 0 ? 'balra' : 'jobbra') + ' kell vinni.');
+      else msgs.push('A mantisszák ' + (t.kind === 'mul' ? 'szorzata' : t.kind === 'div' ? 'hányadosa' : t.kind === 'add' ? 'összege' : 'különbsége') + ' nem ennyi.');
+    }
+  }
+  if (!fE.skip) {
+    if (fE.v === x.E) markOk('fE');
+    else {
+      markBad('fE');
+      if (W.stage === 'calc') msgs.push(t.kind === 'mul' ? 'A 10-hatványok szorzásakor a kitevőket összeadjuk: ' + minus(t.A.e) + ' + ' + (t.B.e < 0 ? '(' + minus(t.B.e) + ')' : t.B.e) + '.'
+        : 'A 10-hatványok osztásakor a kitevőket kivonjuk: ' + minus(t.A.e) + ' − ' + (t.B.e < 0 ? '(' + minus(t.B.e) + ')' : t.B.e) + '.');
+      else msgs.push(fE.v === W.cur.e - x.k
+        ? 'Fordítva változtattad a kitevőt: ha a vessző balra megy (a mantissza kisebb lesz), a kitevő nő; ha jobbra, csökken.'
+        : 'A kitevő nem jó: ' + Math.abs(x.k) + ' hellyel mozdult a vessző, ennyivel változik a kitevő.');
+    }
+  }
+  if (msgs.length) { wrong(msgs.join(' ')); return; }
+  setFb('', '');
+  advanceStage(ui.tExp);
+}
+function chooseMove(n) {
+  const x = expected(W), want = x.k;
+  const got = ui.dir === 'L' ? n : -n;
+  if (got === want) { ui.move = got; setFb('', ''); renderStep(); return; }
+  const res = dshift(W.cur.m, -got);
+  wrong('Így ' + dstr(res) + ' lenne a mantissza, ez nem 1 és 10 közé esik. ' +
+    (Math.sign(got) !== Math.sign(want) ? 'Próbáld a másik irányba.' : 'A vessző előtt pontosan egy nem nulla számjegy álljon.'));
+  ui.dir = null; renderStep();
+}
+function finishStep(revealed) {
+  record(!revealed && ui.errors === 0);
+  renderRows($('rows'), W.rows, true);
+  $('panel').hidden = true; $('helpKeys').hidden = true;
+  $('bHint').hidden = true; $('bReveal').hidden = true; $('bNext').hidden = false;
+  const steps = W.rows.filter(r0 => !r0.auto).length - 1;
+  if (revealed) setFb('info', 'A hátralévő lépéseket a program mutatta meg: <span class="m">' + ansHtml() + '</span>. Ez a feladat nem számít hibátlannak.');
+  else setFb('ok', (ui.errors === 0 ? 'Kész, hibátlanul! ' : 'Kész! ') + 'Az eredmény normálalakban: <span class="m">' + ansHtml() + '</span>');
+  $('bNext').focus({ preventScroll: true });
+}
+function revealStep() {
+  if (ui.finished) return;
+  const from = W.rows.length;
+  let g = 0;
+  while (W.stage !== 'done' && g++ < 10) commit(W, W.stage === 'align' ? (ui.tExp ?? defaultExp(W)) : undefined);
+  W.rows.forEach((row, i) => { if (i >= from) row.auto = true; });
+  finishStep(true);
+}
+function hintStep() {
+  ui.hintShown = true; renderRule();
+  const t = cur, x = expected(W, ui.tExp);
+  let m = '';
+  if (W.stage === 'calc') m = t.kind === 'mul'
+    ? 'Szorozd össze a mantisszákat (' + dstr(t.A.m) + ' · ' + dstr(t.B.m) + '), a kitevőket pedig add össze.'
+    : 'Oszd el a mantisszákat (' + dstr(t.A.m) + ' : ' + dstr(t.B.m) + '), a kitevőket pedig vond ki: az osztandó kitevőjéből az osztóét.';
+  else if (W.stage === 'align') m = ui.tExp === null
+    ? 'Csak azonos kitevőjű tagokat lehet ' + (t.kind === 'add' ? 'összeadni' : 'kivonni') + '. Válaszd például a nagyobb kitevőt: 10' + sup(defaultExp(W)) + '.'
+    : 'A kitevő ' + (x.d > 0 ? x.d + '-' + (x.d === 1 ? 'gyel' : 'vel') + ' nő, ezért a vessző ' + x.d + ' hellyel balra' : (-x.d) + '-' + (-x.d === 1 ? 'gyel' : 'vel') + ' csökken, ezért a vessző ' + (-x.d) + ' hellyel jobbra') + ' mozdul.';
+  else if (W.stage === 'sum') m = 'A kiemelés után már csak a mantisszákat kell ' + (t.kind === 'add' ? 'összeadni' : 'kivonni') + '; a 10-hatvány változatlan marad.';
+  else if (W.stage === 'norm') m = !ui.move
+    ? 'A vessző előtt egyetlen nem nulla számjegy álljon: vidd a vesszőt <b>' + Math.abs(x.k) + ' hellyel ' + (x.k > 0 ? 'balra' : 'jobbra') + '</b>.'
+    : 'A vessző ' + (x.k > 0 ? 'balra ment, a mantissza kisebb lett, ezért a kitevő ' + x.k + '-' + (x.k === 1 ? 'gyel' : 'vel') + ' nő' : 'jobbra ment, a mantissza nagyobb lett, ezért a kitevő ' + (-x.k) + '-' + (-x.k === 1 ? 'gyel' : 'vel') + ' csökken') + '.';
+  setFb('info', m);
+}
+
+/* ---------- Csak eredmény mód ---------- */
+function checkQuick() {
+  if (ui.finished) return;
+  const M = dparse($('qM').value), E = iparse($('qE').value);
+  if ($('qM').value.trim() === '' || $('qE').value.trim() === '') { setFb('info', 'Írd be a mantisszát és a kitevőt is.'); return; }
+  if (!M || E === null) { setFb('info', 'A mantissza tizedes tört (például 3,45), a kitevő egész szám legyen.'); return; }
+  ui.attempts++;
+  const okVal = deq(dshift(M, E), dshift(cur.ans.m, cur.ans.e));
+  if (okVal && isNorm(M)) {
+    $('qM').className = 'slot ok'; $('qE').className = 'slot ex ok'; $('qM').readOnly = $('qE').readOnly = true;
+    setFb('ok', ui.attempts === 1 ? 'Helyes, elsőre!' : 'Helyes.');
+    finishQuick(ui.attempts === 1);
+    return;
+  }
+  ui.hintShown = true; renderRule();
+  $('qM').className = 'slot bad'; $('qE').className = 'slot ex bad';
+  setFb('bad', okVal ? 'Az érték jó, de ez nem normálalak: a mantissza 1 és 10 közé essen.' : 'Ez még nem jó. Számold végig lépésenként, vagy nézd meg a szabályt lent.');
+  if (ui.attempts >= 2) $('bReveal').hidden = false;
+  $('qM').focus(); $('qM').select();
+}
+function finishQuick(credit) {
+  record(credit);
+  $('bCheckQ').hidden = true; $('bHint').hidden = true; $('bReveal').hidden = true; $('bNext').hidden = false; $('helpKeys').hidden = true;
+  renderRows($('solRows'), derive(cur).rows, true);
+  $('sol').hidden = false;
+  $('bNext').focus({ preventScroll: true });
+}
+
+/* ---------- Események ---------- */
+$('panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || ui.finished) return;
+  if (b.id === 'bStep') { checkStep(); return; }
+  if (b.id === 'bOtherExp') { ui.tExp = null; ui.ok = {}; setFb('', ''); renderStep(); return; }
+  if (b.dataset.exp !== undefined) { ui.tExp = Number(b.dataset.exp); setFb('', ''); renderStep(); return; }
+  if (b.dataset.dir) { ui.dir = b.dataset.dir; renderStep(); return; }
+  if (b.dataset.n) { chooseMove(Number(b.dataset.n)); }
+});
+$('helpKeys').addEventListener('pointerdown', e => { if (e.target.closest('.key')) e.preventDefault(); });
+$('helpKeys').addEventListener('click', e => {
+  const b = e.target.closest('.key'); if (!b) return;
+  const el = lastInput && document.body.contains(lastInput) && !lastInput.readOnly ? lastInput
+    : (state.mode === 'quick' ? $('qM') : document.querySelector('#panel .slot:not([readonly])'));
+  if (!el) return;
+  try { el.setRangeText(b.dataset.k, el.selectionStart ?? el.value.length, el.selectionEnd ?? el.value.length, 'end'); }
+  catch (err) { el.value += b.dataset.k; }
+  el.focus();
+});
+['qM', 'qE'].forEach(id => {
+  $(id).addEventListener('focus', () => { lastInput = $(id); });
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkQuick(); } });
+});
+$('topics').addEventListener('click', e => {
+  const b = e.target.closest('.topic'); if (!b) return;
+  state.topic = b.dataset.id; save(); renderTopics(); newTask();
+});
+$('levels').addEventListener('click', e => {
+  const b = e.target.closest('.lv'); if (!b) return;
+  state.level = Number(b.dataset.id); save(); renderOpts(); newTask();
+});
+$('modes').addEventListener('click', e => {
+  const b = e.target.closest('.lv'); if (!b) return;
+  state.mode = b.dataset.id; save(); renderOpts(); newTask();
+});
+$('typed').addEventListener('change', () => {
+  state.typed = $('typed').checked; save();
+  if (state.mode === 'step' && !ui.finished && W.stage === 'norm' && ui.move) renderStep();
+});
+$('bCheckQ').addEventListener('click', checkQuick);
+$('bHint').addEventListener('click', () => {
+  if (state.mode === 'step') { hintStep(); return; }
+  ui.hintShown = true; renderRule();
+  const d = derive(cur).rows;
+  setFb('info', 'Első lépés: ' + (d[0].note || 'normálalakra hozás') + '.');
+});
+$('bReveal').addEventListener('click', () => {
+  if (state.mode === 'step') { revealStep(); return; }
+  $('qM').value = dstr(cur.ans.m); $('qE').value = minus(cur.ans.e);
+  $('qM').className = 'slot shown'; $('qE').className = 'slot ex shown'; $('qM').readOnly = $('qE').readOnly = true;
+  setFb('info', 'A megoldás látható. Ez a feladat nem számít elsőre jónak.');
+  finishQuick(false);
+});
+$('bNext').addEventListener('click', newTask);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && ui && ui.finished && document.activeElement !== $('bNext')) { e.preventDefault(); newTask(); }
+});
+let resetArmed = false, resetTimer = null;
+$('bReset').addEventListener('click', () => {
+  const b = $('bReset');
+  if (!resetArmed) {
+    resetArmed = true; b.textContent = 'Biztosan törlöd? Kattints még egyszer.'; b.classList.add('warn');
+    resetTimer = setTimeout(() => { resetArmed = false; b.textContent = 'Eredmények törlése'; b.classList.remove('warn'); }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer); resetArmed = false; b.textContent = 'Eredmények törlése'; b.classList.remove('warn');
+  state.stats = {}; state.streak = 0; save(); renderTopics(); renderTally();
+});
+
+load(); renderTopics(); renderOpts(); renderTally(); newTask();
+</script>
+</body></html>
