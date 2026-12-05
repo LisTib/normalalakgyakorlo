@@ -473,7 +473,7 @@ function renderOpts() {
 function renderTally() {
   let ok = 0, done = 0;
   Object.values(state.stats).forEach(s => { ok += s.ok; done += s.done; });
-  $('tStreak').textContent = state.streak;
+  $('tStreak').textContent = state.streak + (state.streak >= 2 ? ' 🔥' : '');
   $('tTotal').textContent = ok + ' / ' + done;
 }
 const RULES = {
