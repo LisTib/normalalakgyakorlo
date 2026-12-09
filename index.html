@@ -503,6 +503,7 @@ function record(credit) {
   state.stats[state.topic] = { ok: s.ok + (credit ? 1 : 0), done: s.done + 1 };
   state.streak = credit ? state.streak + 1 : 0;
   save(); renderTopics(); renderTally(); renderRule();
+  if (window.Gamify) Gamify.report({ task: cur.topic, correct: !!credit });
 }
 const ansHtml = () => sn(cur.ans.m, cur.ans.e);
 
@@ -510,6 +511,7 @@ const ansHtml = () => sn(cur.ans.m, cur.ans.e);
 function newTask() {
   cur = makeTask(state.topic, state.level, prevKey);
   prevKey = cur.key;
+  if (window.Gamify) Gamify.newTask();
   ui = { finished: false, hintShown: false, errors: 0, attempts: 0, dir: null, move: null, ok: {}, tExp: null };
   const t = TOPICS.find(x => x.id === cur.topic);
   $('qKind').textContent = state.topic === 'mixed' ? 'Vegyes feladat' : t.kind;
@@ -790,4 +792,6 @@ $('bReset').addEventListener('click', () => {
 
 load(); renderTopics(); renderOpts(); renderTally(); newTask();
 </script>
+<script src="https://webfelgen.hu/static/gamify.js"></script>
+<script>if (window.Gamify) Gamify.init({ topic: 'normalalak' });</script>
 </body></html>
